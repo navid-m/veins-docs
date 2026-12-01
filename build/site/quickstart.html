@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Quick start · veins</title>
+    <meta name="description" content="Create a repository, record changes, inspect history, branch, and merge." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html" class="active">Quick start</a><div class="nav-sub"><a class="nav-sub-link" href="#_create_the_repository">Create the repository</a><a class="nav-sub-link" href="#_record_another_change">Record another change</a><a class="nav-sub-link" href="#_inspect_history">Inspect history</a><a class="nav-sub-link" href="#_branch_and_merge">Branch and merge</a><a class="nav-sub-link" href="#_undo_and_restore">Undo and restore</a></div></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Quick start</h1>
+            <p class="lede">Create a repository, record changes, inspect history, branch, and merge.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A Veins repository is a normal directory with a <code>.veins</code> store. The working copy has no staging area. Every command that changes state snapshots the files on disk first, so the edit you just made is already part of the next change.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_create_the_repository">Create the repository</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Create a directory and initialize it. Write a file, describe the initial change, and give the current line of work a bookmark. A new repository starts with an empty working-copy change, so no separate <code>new</code> command is needed before the first description.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn init demo
+cd demo
+printf 'hello\n' &gt; hello.txt
+vn desc -m "initial import"
+vn bmk set main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn desc</code> sets the message on the current working-copy commit. <code>vn bmk set main</code> points the bookmark <code>main</code> at that commit and makes it current. The commit is now part of history, and the working copy continues on top of it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_record_another_change">Record another change</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Edit the file, check what changed, and record the change. <code>vn go</code> describes the current working copy and opens a fresh change in one step.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">printf 'hello again\n' &gt; hello.txt
+vn status
+vn go -m "greet again"
+vn log</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn status</code> compares the working copy with its parent. <code>vn go -m</code> writes a commit for the current content and starts a new empty change on top. <code>vn log</code> shows both commits, with <code>@</code> marking the working-copy commit. There is no <code>git add</code> step because the snapshot already contains the edit.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_inspect_history">Inspect history</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn log</code> shows the newest changes first. <code>vn show</code> prints one commit with its diff, and <code>vn diff</code> compares the working copy with its parent. <code>vn ls</code> prints the tracked tree, while <code>vn ls -plain</code> prints one path per line.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn log -a
+vn show
+vn diff
+vn ls</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A revision can be <code>@</code>, a bookmark, a tag, a change identifier, or a commit hash. <code>vn hash</code> resolves one to a full hash, and <code>vn hash -short</code> prints twelve characters. <code>vn show</code> and <code>vn diff</code> page automatically when output is a terminal.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_branch_and_merge">Branch and merge</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bookmarks are movable names. Create a feature bookmark from the current commit, record work there, then return to <code>main</code> and merge. The merge always creates a commit and never stops with an error because of conflicts.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn bmk set feature
+printf 'feature work\n' &gt; feature.txt
+vn go -m "add feature"
+vn co main
+vn merge -m "merge feature" feature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If both sides changed the same lines, the merge stores conflict values. Run <code>vn xs</code> to see the conflicted paths and their line ranges. The working copy contains the clean file plus <code>.base</code>, <code>.ours</code>, and <code>.theirs</code> sidecars. Resolve with <code>vn resolve -take theirs &lt;path&gt;</code>, by editing the file and running <code>vn resolve &lt;path&gt;</code>, or with <code>vn resolve -tool '&lt;command&gt;' &lt;path&gt;</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_undo_and_restore">Undo and restore</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Every state-changing command records an operation. <code>vn undo</code> restores the previous operation view, and <code>vn op log</code> lists the operation chain. <code>vn revert &lt;rev&gt;</code> replaces the working tree with a revision without creating a commit. <code>vn rst &lt;path&gt;</code> restores only selected paths, which is the safe way to recover a deleted file without disturbing other edits.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn op log
+vn undo
+vn rst docs/
+vn rst hello.txt -r main</code></pre>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Next</th>
+<th class="tableblock halign-left valign-top">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="changes.html">Managing changes</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The full change model, amending, reverting, restoring paths, and undo.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="conflicts.html">Merging and conflicts</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Resolution strategies, sidecars, rebase behaviour, and resolution memory.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="commands.html">Command reference</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every command and option when you need a quick lookup.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Configuration · veins</title>
+    <meta name="description" content="Set user identity, editor, pager, log limits, merge behaviour, remotes, and environment options." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html" class="active">Configuration</a><div class="nav-sub"><a class="nav-sub-link" href="#_identity">Identity</a><a class="nav-sub-link" href="#_editor_and_pager">Editor and pager</a><a class="nav-sub-link" href="#_history_and_merge_settings">History and merge settings</a><a class="nav-sub-link" href="#_remotes_and_promise_settings">Remotes and promise settings</a><a class="nav-sub-link" href="#_environment">Environment</a><a class="nav-sub-link" href="#_configuration_is_not_tracked">Configuration is not tracked</a></div><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Configuration</h1>
+            <p class="lede">Set user identity, editor, pager, log limits, merge behaviour, remotes, and environment options.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Configuration has two scopes. Repository configuration lives in <code>.veins/config</code> and is read and written with <code>vn cfg</code>. User configuration is shared by every repository and is selected with <code>-global</code>. With no arguments, <code>vn cfg</code> lists the current scope.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn cfg -global user.name "Your Name"
+vn cfg -global user.email "you@example.com"
+vn cfg -global editor "code --wait"
+vn cfg log.default_amount 30
+vn cfg merge.adjacent merge
+vn cfg -unset log.default_amount</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn cfg -global</code> writes to the user configuration file. On this implementation the path is <code>$HOME/.local/config/veins/veins.toml</code>. Repository configuration is plain key and value text with comments beginning with <code>#</code>. Nested TOML sections are read for the global file, and dotted keys are accepted.</p>
+</div>
+<div class="paragraph">
+<p><code>vn cfg -d</code> prints the default values without reading the repository. <code>vn cfg -d -i</code> also prints internal keys such as <code>bookmark.current</code>, <code>promisor</code>, and remote URL, key, and pin entries.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_identity">Identity</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The author name and email come from repository configuration first, then user configuration, then the environment. Setting <code>user.name</code> and <code>user.email</code> once in the global scope is enough for normal use. The fallback variables are <code>GIT_AUTHOR_NAME</code>, <code>GIT_AUTHOR_EMAIL</code>, <code>USER</code>, and <code>EMAIL</code>. Every commit records both an author and a committer signature with a timestamp.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_editor_and_pager">Editor and pager</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The editor is read from repository or global <code>editor</code>, then <code>core.editor</code>, then <code>VN_EDITOR</code>, <code>VISUAL</code>, and <code>EDITOR</code>. The pager is read from <code>pager</code> or <code>core.pager</code> and falls back to <code>less -R</code>. Setting either value to an empty string restores the fallback behaviour. <code>vn edit</code> opens files in the configured editor, and message editing during interactive commands uses the same resolution order.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_history_and_merge_settings">History and merge settings</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>log.default_amount</code> controls how many commits <code>vn log</code> shows when no explicit limit is given. The default is twenty.</p>
+</div>
+<div class="paragraph">
+<p><code>merge.adjacent</code> controls whether adjacent changed hunks with no unchanged line between them conflict. The default value <code>strict</code> treats them as conflicting; <code>merge</code> relaxes the rule. This setting is read when a merge or rebase runs.</p>
+</div>
+<div class="paragraph">
+<p><code>rename.autodetect</code> controls similarity-based rename detection during snapshots. The default <code>similar</code> records added and deleted paths with at least sixty percent similarity. <code>off</code> records only explicit <code>vn mv</code> moves and exact content matches.</p>
+</div>
+<div class="paragraph">
+<p>Resolution memory is always recorded in <code>.veins/resolutions/</code> for exact conflicts. There is no separate enable switch in the current implementation; stored resolutions are reused automatically during merge and rebase. Conflict resolutions are local and are not pushed.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_remotes_and_promise_settings">Remotes and promise settings</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Remote configuration uses <code>remote.&lt;name&gt;.url</code>, <code>remote.&lt;name&gt;.key</code>, and <code>remote.&lt;name&gt;.tls-pin</code>. The active remote is selected from <code>remote.current</code>, then <code>remote.default</code>, then <code>o</code>, then the first configured remote. A lazy clone records its promisor remote in <code>promisor</code>, and reading a missing promised chunk fetches it from that remote.</p>
+</div>
+<div class="paragraph">
+<p>Git mirror configuration uses <code>git.remote.&lt;name&gt;.*</code> and the default <code>git.mirror</code> key. Git mirror commands choose <code>git.mirror</code>, then <code>origin</code>, then the only configured Git remote when no remote is named.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_environment">Environment</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>NO_COLOR</code> disables coloured output, and <code>FORCE_COLOR</code> enables it when output is redirected. <code>TERM=dumb</code> also disables colour. <code>VN_FSYNC=1</code> forces durable pack and index writes; without it, pack writes follow the same default as Git and skip the extra synchronization. <code>VN_EDITOR</code> participates in editor selection, and <code>HOME</code> determines the location of the global configuration file and user keys. <code>TZ</code> affects how dates are displayed in local output but commit timestamps are stored as Unix seconds and UTC offsets.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configuration_is_not_tracked">Configuration is not tracked</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Local configuration is never part of commit history. The <code>.veins/config</code> file is not snapshotted, and remotes, keys, pins, and editor choices stay on the machine that set them. This makes a repository portable without leaking host-specific paths or credentials. If a setting must be shared with collaborators, document it in the project and let each contributor set it locally.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="internals.html">Repository internals</a>, explains the directory layout and storage model behind these settings.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Git interoperability · veins</title>
+    <meta name="description" content="Import and export Git history, materialize lazy blobs, and mirror refs." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html" class="active">Git interoperability</a><div class="nav-sub"><a class="nav-sub-link" href="#_importing">Importing</a><a class="nav-sub-link" href="#_lazy_imports_and_materialization">Lazy imports and materialization</a><a class="nav-sub-link" href="#_exporting">Exporting</a><a class="nav-sub-link" href="#_fetching_and_pushing">Fetching and pushing</a><a class="nav-sub-link" href="#_mirroring">Mirroring</a><a class="nav-sub-link" href="#_pull_request_workflow">Pull request workflow</a><a class="nav-sub-link" href="#_leaving_veins">Leaving Veins</a></div></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Git interoperability</h1>
+            <p class="lede">Import and export Git history, materialize lazy blobs, and mirror refs.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins keeps a bare Git repository inside <code>.veins/git</code>. The Git bridge converts between Veins trees and commits and the Git object model, which lets an existing project move to Veins gradually and lets a Veins project publish to Git hosting. The bridge is a staged interface: Git transport commands operate on the mirror, and import and export translate objects between the mirror and the Veins store.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_importing">Importing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn git import</code> reads commits and refs reachable from a Git repository and converts them into Veins objects. A new repository can be initialized and imported in one step, or an existing Veins repository can import from a source Git root. The working tree is checked out to the imported head when it is empty.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn init project -git-import:/path/to/git-checkout
+vn git import -source:/path/to/git-checkout
+vn git import -source:/path/to/git-checkout -remote:veins://example.com/alice/project</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Import maps Git blob, tree, and commit objects into the Veins object model and records the ID mappings in <code>.veins/git-map/</code>. Parents are converted before children. Git modes become file, executable, symlink, subtree, or submodule entries. Author, committer, message, parents, and extra headers are preserved. If a commit or tree cannot be reconstructed byte-for-byte in canonical form, the original Git bytes are stored in the raw mapping and are used verbatim on export.</p>
+</div>
+<div class="paragraph">
+<p>Importing is idempotent. A commit whose Git SHA-1 is already in the mapping is not converted again. A native remote can be configured after a successful import with <code>-remote:</code> and <code>-remote-name:</code>; the default remote name is <code>o</code>. A Git host URL is not a Veins URL, so the mirror’s Git remotes are not copied into native remotes automatically.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_lazy_imports_and_materialization">Lazy imports and materialization</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An import does not have to read every blob. The bridge can store lazy blob identifiers that point into the Git mirror, keeping import time independent of total file size. Reading a lazy blob reads the corresponding Git object from the mirror, so checkout still produces the same bytes as Git.</p>
+</div>
+<div class="paragraph">
+<p><code>vn git materialize</code> replaces lazy Git-backed blobs with canonical Veins chunks. It rewrites the affected trees, commits, and refs, records one operation, and updates the mapping tables. Objects with no lazy descendants keep their IDs. If no lazy references remain, the command reports <code>already materialized</code> and creates no operation. Deleting <code>.veins/git</code> while lazy references remain makes those blobs unavailable.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn git materialize</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Repositories created by a native Veins clone use canonical chunks and do not depend on a Git mirror.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_exporting">Exporting</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn git export</code> writes commits reachable from bookmarks and tags into the mirror. Commits are exported parents first. Raw objects are emitted unchanged when their tree and parents map to the same Git SHAs; otherwise the commit is serialized in Git’s canonical form. Blobs are SHA-1-hashed once per distinct Veins blob and cached in the mapping. Trees are written with Git’s entry sort order.</p>
+</div>
+<div class="paragraph">
+<p>A native Veins commit carries an extra header containing its change identifier, so a later import can recover the change ID. Imported Git commits do not receive that header. Renames and change IDs are not otherwise representable in Git and are dropped. Timestamps are exported at one-second precision.</p>
+</div>
+<div class="paragraph">
+<p>Conflicted commits are not exported. If a bookmark points through a conflicted commit, export advances the Git branch to the nearest exportable ancestor on the first-parent chain, or leaves the branch unchanged if none exists. <code>vn git export</code> reports such bookmarks. The working-copy commit is exported only when a bookmark points to it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_fetching_and_pushing">Fetching and pushing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn git fetch</code> runs a Git fetch into the mirror and then imports the new commits into the Veins store. <code>vn git push</code> exports a bookmark and runs a Git push from the mirror. The default Git remote is <code>git.mirror</code>, then <code>origin</code>, then the only configured Git remote.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn git fetch origin
+vn git push origin main</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Bookmarks map to Git branches under <code>refs/heads/</code>, and tags map to <code>refs/tags/</code>. Remote-tracking state from Git is imported under the mirror’s remote refs, but native Veins bookmarks move only through explicit commands.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_mirroring">Mirroring</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn git mirror push</code> exports every bookmark and tag and force-pushes them to the selected Git remote. <code>vn git mirror list</code> lists configured Git remotes and marks the default. <code>vn git mirror pt &lt;tag&gt;</code> exports and pushes one tag.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn git mirror list
+vn git mirror push
+vn git mirror push -prune
+vn git mirror pt v1.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>-prune</code> deletes remote branches and tags absent from the current Veins view. <code>-dry-run</code> previews the push, <code>-strict</code> fails when a ref cannot be exported, and <code>-no-force</code> disables force pushing. Git remotes are managed with <code>vn git remote add|list|remove</code> and are stored under <code>git.remote.&lt;name&gt;.*</code> in local configuration.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_pull_request_workflow">Pull request workflow</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A common workflow pushes a feature bookmark to a Git host, opens a pull request through the host, and reviews it in the normal way. <code>vn git fetch</code> imports the host’s new commits while preserving their Git SHAs. The contributor’s commits remain mapped to their original identities, so when the merge commit is exported, the host recognizes the pull request as merged. Squashing or rebasing instead of merging shows the pull request as closed rather than merged.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_leaving_veins">Leaving Veins</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn git export</code> followed by copying <code>.veins/git</code> to a normal <code>.git</code> directory produces a Git repository whose working tree matches the Veins working copy and whose history contains all exportable commits. No other conversion is required. Conflicted history is the one exception because Git cannot represent a commit whose tree contains an unresolved Veins conflict value.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="commands.html">Command reference</a>, gathers every command and option in one place.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

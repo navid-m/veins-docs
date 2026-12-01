@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>History and revisions · veins</title>
+    <meta name="description" content="Read the log, show commits, compare revisions, list trees, and resolve revision names." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html" class="active">History and revisions</a><div class="nav-sub"><a class="nav-sub-link" href="#_reading_the_log">Reading the log</a><a class="nav-sub-link" href="#_showing_a_commit">Showing a commit</a><a class="nav-sub-link" href="#_comparing_revisions">Comparing revisions</a><a class="nav-sub-link" href="#_listing_trees">Listing trees</a><a class="nav-sub-link" href="#_revision_syntax">Revision syntax</a></div><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>History and revisions</h1>
+            <p class="lede">Read the log, show commits, compare revisions, list trees, and resolve revision names.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins history is a directed graph of commits. Every commit is a complete snapshot, and every change keeps a change identifier across amendments and rebases. The inspection commands are read-only in the sense that they do not create commits, although most state-changing commands snapshot the working copy before running.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reading_the_log">Reading the log</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The default log shows the newest commits on the current line of history. <code>-a</code> or <code>-all</code> walks the full graph, <code>-rev</code> restricts the output to one revision, <code>-l</code> limits the result to the newest commits, and <code>-f</code> takes the oldest commits instead. Long output can be paged with <code>-p</code> when standard output is a terminal.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn log
+vn log -a
+vn log -l 5
+vn log -f 10
+vn log -rev feature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The log prints aligned columns with the current working copy marked by <code>@</code>. Bookmarks that point at a commit follow the message in brackets. Divergent changes share a change identifier and are flagged. A conflicted commit is marked as such, so a merge that produced conflict values is visible in history.</p>
+</div>
+<div class="paragraph">
+<p>Without <code>-a</code>, <code>-l</code>, <code>-f</code>, or <code>-p</code>, the log shows the number of commits configured by <code>log.default_amount</code>, which defaults to twenty. <code>-lN</code> and <code>-l N</code> are equivalent, as are <code>-fN</code> and <code>-f N</code>. The bare forms <code>lN</code> and <code>fN</code> are accepted for convenience.</p>
+</div>
+<div class="paragraph">
+<p>Coloured output is used on a terminal. <code>NO_COLOR</code> disables it, and <code>FORCE_COLOR</code> enables it when output is redirected.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_showing_a_commit">Showing a commit</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn show</code> prints a commit’s metadata, message, and diff against its first parent. It accepts the same revision forms as the other commands and defaults to <code>@</code>. <code>-all</code> prints the entire result without paging, and <code>-no-col-titles</code> omits the metadata labels.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn show
+vn show feature
+vn show -no-col-titles</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The metadata includes the commit hash, change identifier, author, date, parents, and bookmarks. The diff follows the message. When the commit has no parents, the diff is against the empty tree.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_comparing_revisions">Comparing revisions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn diff</code> without arguments compares the working copy with its parent. Passing two revisions compares them directly. <code>-rev &lt;rev&gt;</code> compares one revision with its parent. <code>-a</code> disables paging.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn diff
+vn diff main feature
+vn diff -rev main
+vn diff -a</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The output is a unified diff with context. Removed lines are coloured red and added lines green on a terminal. Binary files are reported as binary changes rather than dumped into the terminal.</p>
+</div>
+<div class="paragraph">
+<p><code>vn hash</code> resolves a revision to its full 64-character hash. <code>-short</code> prints the twelve-character form. A hash prefix can be used anywhere a revision is accepted as long as it is unique.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_listing_trees">Listing trees</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn ls</code> prints the tracked tree at a revision. The default output is a tree with directory branches colour-coded by depth. <code>-plain</code> prints one path per line, which is convenient for scripts, and <code>-rev</code> selects the revision explicitly.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn ls
+vn ls -plain
+vn ls -rev feature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A tree contains regular files, executable files, symlinks, subtrees, Git submodules, and conflict entries. Empty directories are not tracked. A conflict entry appears at the path where the merge could not resolve a value.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_revision_syntax">Revision syntax</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A revision can be the working-copy name <code>@</code>, a bookmark, a tag, a remote-tracking ref such as <code>origin/main</code>, a change identifier, or a commit hash. Change identifiers and hashes accept unique prefixes. A revision that does not resolve uniquely is an error.</p>
+</div>
+<div class="paragraph">
+<p>The current bookmark is stored in configuration as <code>bookmark.current</code>. It advances when a new change is recorded and is used by <code>vn push</code> when no bookmark is named. Moving the working copy to a hash or tag detaches it, and moving back to a bookmark reattaches it.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="bookmarks.html">Bookmarks and tags</a>, explains the names that point into this history.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

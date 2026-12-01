@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Remotes and collaboration · veins</title>
+    <meta name="description" content="Configure native remotes, clone, fetch, pull, push, authenticate, serve, and control access." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html" class="active">Remotes and collaboration</a><div class="nav-sub"><a class="nav-sub-link" href="#_the_active_remote">The active remote</a><a class="nav-sub-link" href="#_cloning">Cloning</a><a class="nav-sub-link" href="#_fetching_and_pulling">Fetching and pulling</a><a class="nav-sub-link" href="#_pushing">Pushing</a><a class="nav-sub-link" href="#_authentication_and_tls">Authentication and TLS</a><a class="nav-sub-link" href="#_serving_repositories">Serving repositories</a><a class="nav-sub-link" href="#_access_control">Access control</a></div><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Remotes and collaboration</h1>
+            <p class="lede">Configure native remotes, clone, fetch, pull, push, authenticate, serve, and control access.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins uses its own native protocol under the <code>veins://</code> scheme. A repository can also be cloned from a local <code>file://</code> path or from an <code>ssh://</code> URL. Remotes are stored in repository configuration and are managed with <code>vn remote</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn remote add origin veins://example.com:7419/alice/demo
+vn remote list
+vn remote set-url origin veins://example.com:7419/alice/demo
+vn remote remove origin</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn remote set-url</code> can also replace the key or pin for an existing remote. An empty <code>-key:</code> or <code>-pin:</code> value clears that setting. Remotes are local configuration; they are not part of commit history and are not pushed.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_active_remote">The active remote</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Commands that can talk to more than one remote use the active remote when none is named. The active remote is chosen from <code>remote.current</code>, then <code>remote.default</code>, then <code>o</code>, then the first configured remote. A native clone records its source as remote <code>o</code> and sets <code>remote.default = o</code>, so <code>vn push</code> works immediately after cloning.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_cloning">Cloning</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn clone</code> fetches history over the native protocol, records the source as remote <code>o</code>, and checks out the default branch. The <code>-blobs</code> option controls how much file content is fetched initially. <code>head</code> fetches the chunks needed for the checked-out commit, <code>none</code> fetches no file content and promises every chunk, and <code>all</code> fetches every chunk in history.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn clone veins://example.com:7419/alice/demo
+vn clone -blobs:none veins://example.com:7419/alice/demo
+vn clone -pin:&lt;sha256&gt; veins://example.com:7419/alice/demo</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A clone can pin the server certificate with <code>-pin:&lt;sha256&gt;</code> or trust it on first use with <code>-autopin</code>. Without an explicit key, the key stored by <code>vn auth use</code> is used when available.</p>
+</div>
+<div class="paragraph">
+<p>A lazy clone stores promised chunks rather than every file body. Reading a promised chunk triggers a fetch from the promisor remote. History commands that do not need file content continue to work while offline; commands such as checkout, diff, and merge fail with an error naming the missing object if the promisor is unreachable.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_fetching_and_pulling">Fetching and pulling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn fetch</code> downloads new history and chunks from the active remote or a named remote. It updates remote-tracking refs without moving local bookmarks, so it is safe to run while you are editing. <code>vn pull</code> fetches and then fast-forwards the current bookmark, checking out the result.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn fetch
+vn fetch origin
+vn pull
+vn pull -merge</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn pull</code> refuses to run when the working copy has uncommitted changes or unresolved conflicts. If the local and remote histories have diverged, plain <code>pull</code> reports the divergence and leaves the repository unchanged. Use <code>vn merge</code> or <code>vn rebase</code> to combine the work, or <code>vn pull -merge</code> to merge automatically.</p>
+</div>
+<div class="paragraph">
+<p><code>vn pl</code> is an alias for <code>pull</code>. <code>vn gg</code> fetches the active remote without arguments and clones when given a URL.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_pushing">Pushing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn push</code> sends a bookmark and the objects it needs to the remote. Without a bookmark name it pushes the current bookmark, and without a remote it uses the active remote. Tags reachable from the pushed bookmark are sent as well.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn push
+vn push origin
+vn push origin feature</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A push requires the <code>write</code> role. Conflicted commits are rejected by default because a remote that stores a conflict is not the same as a resolved remote branch. Resolve the conflict first, or push a descendant that contains the resolution.</p>
+</div>
+<div class="paragraph">
+<p><code>vn bmk rm &lt;name&gt; -push</code> and <code>vn tag rm &lt;name&gt; -push</code> delete the corresponding ref from the active native remote using a compare-and-delete protocol. If the remote ref has moved since it was fetched, the delete is rejected.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_authentication_and_tls">Authentication and TLS</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Native authentication uses Ed25519 keys in the protocol itself, independent of SSH accounts or TLS client certificates. Keys are managed with <code>vn key</code>, and <code>vn auth</code> records which key should be used for a host or URL.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn key generate work
+vn key list
+vn auth use work
+vn auth use work example.com:7419
+vn whoami origin</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A remote can select a key with <code>remote.&lt;name&gt;.key</code>. The default key name is <code>default</code>. Private keys are stored in the user key directory and are not written to repositories, configuration files, logs, or error messages. On POSIX systems a private key that is readable or writable by other users is refused.</p>
+</div>
+<div class="paragraph">
+<p>A <code>veins://</code> connection uses TLS 1.3. The client validates the server certificate against the system trust store or against a pinned fingerprint. <code>-autopin</code> stores the certificate on first use and later connections fail if it changes. <code>vn whoami</code> reports the role and key fingerprint granted by the server.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_serving_repositories">Serving repositories</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn serve</code> has a standard-input mode and a TLS listening mode. Standard-input mode serves one repository and is used by SSH and local transports. Listening mode serves every repository under a root directory over TLS.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn serve -stdio /srv/veins/alice/demo
+vn serve -listen 0.0.0.0:7419 -root /srv/veins -tls-cert cert.pem -tls-key key.pem
+vn serve -listen 0.0.0.0:7419 -root /srv/veins -tls-cert cert.pem -tls-key key.pem -quota 1000000000</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>-quota</code> option limits stored pack and index bytes per top-level namespace. Server repositories have a ref table but no working copy, and they must be compacted and checked like any other store.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_access_control">Access control</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each served repository reads access policy from its own <code>.veins/access</code> file. A key can have the <code>read</code> or <code>write</code> role, and a repository can allow anonymous reads. There are no accounts, passwords, groups, or per-path permissions. A reader can read all history, all refs, and all content in the repository.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn access add -role write -key ed25519:&lt;public-key&gt; -name laptop
+vn access add -role read -key ed25519:&lt;public-key&gt; -name ci
+vn access anonymous on
+vn access list
+vn access remove laptop</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The access file is managed on the server machine. No native protocol message can change it, so a write key cannot grant itself access. If the file has any syntax error or duplicate key, the server refuses to serve the repository rather than applying a partial policy.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="git.html">Git interoperability</a>, covers importing and exporting Git history.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

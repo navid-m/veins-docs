@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Performance · veins</title>
+    <meta name="description" content="Benchmark results and measurement methodology for Veins compared with Git." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html" class="active">Performance</a><div class="nav-sub"><a class="nav-sub-link" href="#_measurement_environment">Measurement environment</a><a class="nav-sub-link" href="#_reading_the_results">Reading the results</a><a class="nav-sub-link" href="#_interpreting_benchmarks">Interpreting benchmarks</a></div><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Performance</h1>
+            <p class="lede">Benchmark results and measurement methodology for Veins compared with Git.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins is designed to stay fast when history contains large diffs and frequent updates. The workload that matters most is not a single small commit but a long sequence of revisions to large files, where a traditional delta chain becomes expensive to read and write.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_measurement_environment">Measurement environment</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The numbers below compare the Veins C++ build at version 0.0.1, the Veins Rust build at version 0.1.0, and Git 2.43.0 on Linux 6.14 with an AMD Ryzen 5 5600, twelve threads, ext4 on an SSD.</p>
+</div>
+<div class="paragraph">
+<p>Each figure is a median over five independent runs. Command-latency rows also time seven warm invocations per run. Git auto-gc was disabled to avoid background interference. Pack writes default to no fsync, matching Git’s default; set <code>VN_FSYNC=1</code> to force durable writes. The measurements are intended to compare steady-state command latency and storage, not cold-cache or network performance.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 57.1428%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2857%;">
+<col style="width: 14.2858%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Benchmark</th>
+<th class="tableblock halign-left valign-top">Veins (C++)</th>
+<th class="tableblock halign-left valign-top">Veins (Rust)</th>
+<th class="tableblock halign-left valign-top">Git</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Commit, 300 x 1 KiB revisions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.5 ms/commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.9 ms/commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.2 ms/commit</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Commit, 20 MiB file, 1% changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">56.5 ms/commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">52.3 ms/commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">128 ms/commit</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Initial commit, 10,000 files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">15.8 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">24.1 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1,045 ms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Status, 10,000 files, 10 modified</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14.5 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">21.4 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9.8 ms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Diff, 20 MiB file, 1% changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">205 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">247 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">202 ms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log, 500 commits</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6.4 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.3 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">11.6 ms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Clone, 500 commits, local</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">14.1 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">9.7 ms</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">152 ms</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Object store after 5 revisions, 20 MiB file</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.38 MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2.38 MiB</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5.24 MiB</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reading_the_results">Reading the results</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins is consistently faster than Git in command latency and object storage for these workloads. The largest gains come from initial imports, local clones, and repeated revisions of large files. The status result is the exception in this table: Git is faster for a working copy with ten modified files among ten thousand, because it has a highly optimised stat cache and Veins pays for a full snapshot scan on that shape of workload.</p>
+</div>
+<div class="paragraph">
+<p>The storage advantage comes from content-defined chunking. A small edit to a large file changes only a few chunks, and unchanged chunks are reused across revisions. Veins does not need a Git-style delta chain for those regions, and reading a revision does not require reconstructing an unbounded chain of deltas.</p>
+</div>
+<div class="paragraph">
+<p>The diff result is close to Git because both tools still have to read the file content and compute a line diff. Veins does not claim that a diff is free; the benefit is in storing and retrieving the revisions around it. Commit latency depends on how many files changed, whether renames must be detected, and whether the working-copy stat cache is warm.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_interpreting_benchmarks">Interpreting benchmarks</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A benchmark number is only meaningful with its workload. A repository with millions of tiny files stresses directory traversal and stat caching more than chunking. A repository with a few enormous files stresses chunk reuse and pack layout. A repository with long delta chains stresses history reconstruction in Git, which is exactly the case Veins is designed to avoid.</p>
+</div>
+<div class="paragraph">
+<p>For a fair comparison, keep Git auto-gc disabled, use the same filesystem and cache state, run warm-ups, and compare medians rather than a single run. Set <code>VN_FSYNC=1</code> when comparing durability costs, but keep the default for comparisons against Git’s default configuration.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="recovery.html">Repair and recovery</a>, covers integrity checks and restoring old operations.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

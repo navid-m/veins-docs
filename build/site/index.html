@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Veins · veins</title>
+    <meta name="description" content="A fast, self-contained version control system with structured conflict handling." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html" class="active">Veins</a><div class="nav-sub"><a class="nav-sub-link" href="#_start_here">Start here</a><a class="nav-sub-link" href="#_everyday_work">Everyday work</a><a class="nav-sub-link" href="#_reference">Reference</a></div><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Veins</h1>
+            <p class="lede">A fast, self-contained version control system with structured conflict handling.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins is a cross-platform version control system built for speed and clarity. It stores complete snapshots efficiently, keeps a compact working-copy model, and treats merge conflicts as structured values instead of inserting markers into source files. The command is called <code>vn</code> on every platform, and a repository is a directory containing a <code>.veins</code> store.</p>
+</div>
+<div class="paragraph">
+<p>Veins is designed for projects where history contains large diffs, generated files, frequent pushes, and long-lived parallel work. Instead of an index and a stash, the working copy is itself a commit that is snapshotted whenever a state-changing command runs. Every state-changing command also records an operation, so merges, rebases, checkouts, and conflict resolutions can be undone without rewriting the repository.</p>
+</div>
+<div class="paragraph">
+<p>A merge never fails in Veins. When two changes cannot be combined, the merged tree contains a conflict value. The working copy writes the clean file together with <code>.base</code>, <code>.ours</code>, and <code>.theirs</code> sidecars, and the conflict remains part of history until it is resolved. The file you edit never contains <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> markers.</p>
+</div>
+<div class="paragraph">
+<p>Veins also speaks Git. Existing Git history can be imported, Veins history can be exported back to Git, and Git remotes can be used for collaboration. The bridge keeps a Git mirror inside the repository, but Veins itself does not link against a Git library and does not need a Git installation to store or merge its own history.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_start_here">Start here</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Guide</th>
+<th class="tableblock halign-left valign-top">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="install.html">Install</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Building and installing <code>vn</code>, first configuration, environment variables, and verification.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="quickstart.html">Quick start</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Creating a repository, recording changes, inspecting history, branching, merging, and recovering work.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="concepts.html">How Veins works</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The commit, working-copy, operation, conflict, and content-addressing model.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_everyday_work">Everyday work</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Guide</th>
+<th class="tableblock halign-left valign-top">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="changes.html">Managing changes</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Describing and starting changes, amending messages, reverting, restoring paths, and undoing operations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="history.html">History and revisions</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reading the log, showing commits, comparing revisions, listing trees, and resolving revision names.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="bookmarks.html">Bookmarks and tags</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Movable bookmarks, fixed tags, current and detached working copies, and remote-tracking refs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="files.html">Files and ignores</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tracked paths, removal, renames, ignore rules, attributes, line endings, clean-up, and restoring files.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="conflicts.html">Merging and conflicts</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The merge model, conflict output, sidecars, resolution strategies, rebase, and resolution memory.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="remotes.html">Remotes and collaboration</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Native remotes, cloning, fetching, pulling, pushing, TLS pins, keys, access control, and serving repositories.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="git.html">Git interoperability</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Import, export, lazy materialization, Git fetch and push, mirroring, and leaving Veins.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reference">Reference</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Guide</th>
+<th class="tableblock halign-left valign-top">What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="commands.html">Command reference</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every command, alias, option, and exit behaviour in one place.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="configuration.html">Configuration</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Local and global settings, identity, editor, pager, history limits, merge behaviour, and remotes.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="internals.html">Repository internals</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>.veins</code> layout, object model, packs, operation log, working-copy files, and Git mirror.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="performance.html">Performance</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Benchmark results, measurement environment, and how to interpret them.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="recovery.html">Repair and recovery</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Undo, operation restore, file restore, integrity checks, repacking, and interrupted work.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Use the search field at the top of the sidebar to search every page. Search matches titles, headings, command names, and body text.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

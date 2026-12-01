@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Files and ignores · veins</title>
+    <meta name="description" content="List, remove, move, ignore, attribute, clean, and restore tracked and untracked files." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html" class="active">Files and ignores</a><div class="nav-sub"><a class="nav-sub-link" href="#_removing_and_moving">Removing and moving</a><a class="nav-sub-link" href="#_ignore_rules">Ignore rules</a><a class="nav-sub-link" href="#_cleaning_untracked_files">Cleaning untracked files</a><a class="nav-sub-link" href="#_attributes_and_line_endings">Attributes and line endings</a><a class="nav-sub-link" href="#_restoring_files">Restoring files</a></div><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Files and ignores</h1>
+            <p class="lede">List, remove, move, ignore, attribute, clean, and restore tracked and untracked files.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The working copy is the source of truth for tracked files. A command takes a snapshot before it acts, so a file on disk becomes part of the next change unless it is excluded by an ignore rule. <code>vn ls</code> shows the tracked tree, and <code>vn ls -plain</code> prints one path per line.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_removing_and_moving">Removing and moving</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn rm</code> removes tracked paths from the working-copy tree. Files stay on disk by default; <code>-delete</code> removes them from disk as well. Arguments may be literal paths or globs and are resolved relative to the current directory. Supported wildcards are <code><strong></code>, <code>?</code>, and <code></strong>*</code>; <code>*</code> and <code>?</code> do not cross directory separators.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn rm old.c
+vn rm -delete build/
+vn rm 'src/*.tmp'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Because the next snapshot would add an ignored-by-nothing file back into the tree, <code>vn rm</code> warns when a removed path remains on disk. Add an exclude rule or use <code>-delete</code> if the path should stay untracked.</p>
+</div>
+<div class="paragraph">
+<p><code>vn mv &lt;from&gt; &lt;to&gt;</code> moves a tracked file. The following snapshot records the rename. Exact renames are detected automatically when a deleted path and an added path have the same content ID. Similarity detection also records renames when <code>rename.autodetect</code> is <code>similar</code>, which is the default; setting it to <code>off</code> records only explicit <code>vn mv</code> moves.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ignore_rules">Ignore rules</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ignore rules live in the repository-root <code>.vnexclude</code> file and use Git ignore syntax. Add patterns with <code>vn ex</code>. The command accepts files, directories, and globs, and resolves them relative to the current directory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn ex '*.log'
+vn ex build/
+vn ex 'docs/generated/**'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When the shell expands a simple pattern such as <code><strong>.log</code> into the files that match it, Veins reconstructs the common glob and writes <code></strong>.log</code> instead of every expanded filename. A single explicit path stays literal when other files with the same extension exist, and a path such as <code>./hello.log</code> always stays literal. This makes <code>vn ex *.log</code> convenient without surprising an explicit literal file selection.</p>
+</div>
+<div class="paragraph">
+<p><code>.gitignore</code> files are also honoured, so a repository that came from Git keeps its existing ignore behaviour. <code>.vnexclude</code> is not the same file as <code>.gitignore</code>; adding an exclude writes to <code>.vnexclude</code> only.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_cleaning_untracked_files">Cleaning untracked files</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn clean</code> deletes untracked files that match ignore rules. It prompts when standard input is a terminal and requires <code>-f</code> otherwise, which protects scripts from deleting files by accident. Only ignored files are candidates; tracked files are never removed by <code>clean</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn clean
+vn clean -f</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_attributes_and_line_endings">Attributes and line endings</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Attributes are stored in <code>.vnattribs</code> and control generated-file accounting, text or binary classification, and line endings. Commands such as <code>vn attr gen</code>, <code>vn attr bin</code>, and <code>vn attr lf</code> add or replace a rule for a glob, while <code>vn attr rm</code> removes one and <code>vn attr ls</code> lists the parsed rules.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn attr gen '*.ssa' '*.bin'
+vn attr bin '*.exe'
+vn attr lf '*.c'
+vn attr crlf '*.cmd'
+vn attr rm lf '*.c'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A file marked generated is excluded from language and line-count totals unless <code>vn inf -inc-gen</code> is used. A file marked binary is classified as binary for repository tooling and display. An <code>eol</code> attribute normalizes text to LF in the store and writes the requested line ending on checkout. Later matching rules override earlier ones.</p>
+</div>
+<div class="paragraph">
+<p><code>.vnmergedata</code> assigns merge behaviour to paths. <code>merge=text</code> is the default for non-binary files, and <code>merge=binary</code> refuses content merging so the conflict is resolved only through tree values. The merge policy is read from the tracked tree at merge time.</p>
+</div>
+<div class="paragraph">
+<p>Merge commands read <code>.vnmergedata</code> from the tracked tree. Regeneration commands are not loaded from repository files, so checking out a repository cannot cause arbitrary code to run.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_restoring_files">Restoring files</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn rst &lt;path&gt;&#8230;&#8203;</code> restores matching paths from the working copy’s parent, or from a revision named with <code>-r</code>. It works on files, directories, and globs, and only writes matching paths. This is the safe way to recover a deleted file without reverting other working-copy changes.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn rst docs/
+vn rst docs/quickstart.adoc
+vn rst src/ -r v1.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="conflicts.html">Merging and conflicts</a>, explains how changes combine when histories diverge.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Install · veins</title>
+    <meta name="description" content="Build, install, configure, and verify the vn command." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html" class="active">Install</a><div class="nav-sub"><a class="nav-sub-link" href="#_build_from_source">Build from source</a><a class="nav-sub-link" href="#_first_configuration">First configuration</a><a class="nav-sub-link" href="#_verify_the_installation">Verify the installation</a><a class="nav-sub-link" href="#_upgrading">Upgrading</a><a class="nav-sub-link" href="#_environment">Environment</a></div><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Install</h1>
+            <p class="lede">Build, install, configure, and verify the vn command.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins is written in Rust and builds with the stable toolchain. The project uses the 2024 edition, so a recent stable Rust release is required. The build produces one binary named <code>vn</code>, and that binary has no runtime dependency on Git, a database server, or a language runtime.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_build_from_source">Build from source</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>From the repository root, build and install the command with Cargo. Installing into the user binary directory makes <code>vn</code> available without changing the current directory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">cargo install --path veins
+vn version</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you prefer to keep the build inside the checkout, run <code>cargo build --release</code> from the <code>veins</code> directory. The binary is written to <code>target/release/vn</code>, and a development build is available at <code>target/debug/vn</code> after <code>cargo build</code>. Copy the release binary somewhere on your <code>PATH</code> if you do not use <code>cargo install</code>.</p>
+</div>
+<div class="paragraph">
+<p>The build uses pure Rust dependencies. On Linux, macOS, and Windows the same commands apply. The binary handles executable bits where the platform supports them, stores paths in a platform-neutral byte form, and converts them to local filesystem conventions during checkout.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_first_configuration">First configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins records an author name and email in every commit. Set them once in the user configuration, which is shared by all repositories.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn cfg -global user.name "Your Name"
+vn cfg -global user.email "you@example.com"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Repository-local settings can be written without <code>-global</code> after a repository exists. The author falls back to environment variables when no configuration is present, but explicit values make history portable and reproducible.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_verify_the_installation">Verify the installation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Run <code>vn version</code> to confirm that the binary starts. Inside a repository it also prints the short hash of the working-copy commit. Create a temporary repository to check write access and checkout behavior, then remove it when finished.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn init /tmp/veins-check
+cd /tmp/veins-check
+printf 'hello\n' &gt; hello.txt
+vn desc -m "first change"
+vn log</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A repository can also be created in an existing directory with <code>vn init .</code>. If the directory already contains a repository, <code>vn init</code> verifies the format marker instead of overwriting it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_upgrading">Upgrading</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Upgrading means replacing the <code>vn</code> binary. Repository data is versioned by the <code>.veins/format</code> marker, and the current format is <code>veins-store 1</code>. A binary refuses to open a repository with an incompatible format rather than guessing. Before replacing a production binary, run <code>vn fsck</code> on important repositories and keep a copy of the <code>.veins</code> directory if the repository contains work that has not been pushed elsewhere.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_environment">Environment</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins honours <code>NO_COLOR</code> to disable coloured output, and <code>FORCE_COLOR</code> to enable colour when output is redirected. <code>VN_FSYNC=1</code> forces durable pack and index writes; the default follows Git’s default and skips the extra synchronization. <code>VN_EDITOR</code>, <code>VISUAL</code>, and <code>EDITOR</code> choose an editor when configuration does not. <code>HOME</code> and platform configuration directories determine where global configuration and keys live.</p>
+</div>
+<div class="paragraph">
+<p>The first repository is ready. Continue with <a href="quickstart.html">Quick start</a>.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

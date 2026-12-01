@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Merging and conflicts · veins</title>
+    <meta name="description" content="Merge revisions, inspect conflicts, resolve them, rebase changes, and reuse resolutions." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html" class="active">Merging and conflicts</a><div class="nav-sub"><a class="nav-sub-link" href="#_the_merge_model">The merge model</a><a class="nav-sub-link" href="#_merge_bases_and_tree_merging">Merge bases and tree merging</a><a class="nav-sub-link" href="#_file_merges">File merges</a><a class="nav-sub-link" href="#_conflict_output">Conflict output</a><a class="nav-sub-link" href="#_sidecars">Sidecars</a><a class="nav-sub-link" href="#_resolving">Resolving</a><a class="nav-sub-link" href="#_rebasing">Rebasing</a><a class="nav-sub-link" href="#_resolution_memory">Resolution memory</a><a class="nav-sub-link" href="#_choosing_a_resolution_strategy">Choosing a resolution strategy</a></div><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Merging and conflicts</h1>
+            <p class="lede">Merge revisions, inspect conflicts, resolve them, rebase changes, and reuse resolutions.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A merge combines the working-copy change with one or more revisions. The command requires a message and never fails because of a conflict. Values that cannot be combined are stored as conflict objects, and the resulting commit remains a normal commit that can be inspected, described, rebased, or built upon.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn merge -m "merge feature" feature
+vn merge -m "merge release and fixes" release hotfix
+vn xs</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Merging several revisions at once is supported. The working-copy commit is the first parent, and each named revision adds another parent. An empty, undescribed working copy is collapsed into its parent instead of creating an empty merge commit.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_merge_model">The merge model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A three-way merge of sides <code>S1</code> and <code>S2</code> with common base <code>B</code> is represented as the sum <code>S1 + S2 - B</code>. The terms keep their signs. Equal additions and removals cancel. If only one addition survives, the merge resolves to that value. If several survive, the result is a conflict object whose additions are the surviving sides.</p>
+</div>
+<div class="paragraph">
+<p>The first surviving addition is called ours and the second is called theirs. Ours always means the current working-copy side, not a bookmark name. A merge with more than three terms keeps the extra additions in order and names later sidecars <code>.theirs2</code>, <code>.theirs3</code>, and so on.</p>
+</div>
+<div class="paragraph">
+<p>Conflicts live in history. A commit that contains a conflict entry is a normal commit, and later commits can be built on top of it. Resolving a conflict replaces the conflict value with an ordinary value in a descendant commit. The original conflict remains in history as evidence of the decision.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_merge_bases_and_tree_merging">Merge bases and tree merging</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The common ancestor of two commits is their lowest common ancestor in the commit graph. If several common ancestors exist, their trees are folded with the same algebra to produce a virtual base without creating a virtual commit. That base is used for the final tree merge. This avoids the intermediate conflict markers and synthetic commits that a recursive merge would create.</p>
+</div>
+<div class="paragraph">
+<p>Tree merging walks every name present on any side. Entries that resolve are used directly. If all remaining terms are subtrees, the merge recurses into them. If all remaining terms are files, the merge tries a file merge. Mixed kinds, such as a file against a directory or a deletion against a modification, become conflict values.</p>
+</div>
+<div class="paragraph">
+<p>Rename detection runs before the per-name merge. Recorded renames are composed across the commits between the base and each side. When a side renamed a path and the other side modified the old path, the modification applies to the new path. If both sides renamed the same path to different destinations, the result is a conflict at the original path.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_file_merges">File merges</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Text files are merged line by line after the differing windows are located. Identical chunk ranges are copied directly, and a histogram diff is computed only for the changed regions. Two hunks conflict when their base ranges overlap; the default <code>merge.adjacent</code> setting also treats touching hunks with no unchanged line between them as conflicting. Setting <code>merge.adjacent</code> to <code>merge</code> relaxes that rule.</p>
+</div>
+<div class="paragraph">
+<p>A file is treated as binary for merge purposes when <code>.vnmergedata</code> marks it as binary. Binary files do not merge at the content level; they resolve only through the conflict algebra, which usually means choosing one side during resolution. Declare binary formats explicitly rather than relying on content inspection.</p>
+</div>
+<div class="paragraph">
+<p>More than two additions are folded left to right. If any fold step conflicts, the original simplified terms are kept as the conflict value rather than silently discarding a side.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conflict_output">Conflict output</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>vn xs</code> renders unresolved conflicts as a tree, grouped by directory, with the conflicting line ranges for each side:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-text" data-lang="text">3 conflicts
+├─ src/
+│  ├─ main.rs  text
+│  │  ├─ ours   2-2
+│  │  ├─ theirs 2-2
+│  │  └─ base   2-2
+│  └─ sub/
+│     └─ util.rs  delete/modify
+└─ story.txt  text
+   ├─ ours   1-1, 5-5
+   ├─ theirs 1-1, 5-5
+   └─ base   1-1, 5-5</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>vn xs -porcelain</code> for tab-separated, machine-readable output. The columns are the path, the conflict kind, and comma-separated base, ours, and theirs line ranges. <code>vn resolve -list</code> is an alias for the same listing.</p>
+</div>
+<div class="paragraph">
+<p>On a terminal the output is coloured: ours is green, theirs is cyan, base is dim, and each tree level uses its own branch colour. Set <code>NO_COLOR=1</code> to disable colour.</p>
+</div>
+<div class="paragraph">
+<p><code>vn ls</code> uses the same tree style, with branches colour-coded by depth:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-text" data-lang="text">.
+├─ docs/
+│  └─ guide.txt
+├─ src/
+│  ├─ main.rs
+│  └─ sub/
+│     └─ util.rs
+└─ story.txt</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_sidecars">Sidecars</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The working copy materializes a conflicted path as a clean file plus three sidecars named after the path with <code>.base</code>, <code>.ours</code>, and <code>.theirs</code> suffixes. The clean file contains the ours side in contested regions and applies non-conflicting hunks from both sides, but it never contains conflict markers.</p>
+</div>
+<div class="paragraph">
+<p>The sidecars are not snapshotted while the path is conflicted. Editing the clean file records a draft, not a change to the stored conflict. The draft survives undo and checkout, and resolving the path uses the current draft or a chosen side. A file-versus-directory conflict uses the ours side for the clean path and writes the other side as a sidecar file or directory.</p>
+</div>
+<div class="paragraph">
+<p>If materializing a sidecar would overwrite a different tracked or untracked path, the command fails before modifying the working copy and reports the collision. Empty directories are not tracked, so a directory sidecar only exists when it contains a file.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_resolving">Resolving</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Resolve a path by taking one side with <code>vn resolve -take ours|theirs|base</code>, by editing the file and running <code>vn resolve &lt;path&gt;</code>, or by running an external tool with <code>-tool</code>. The tool receives <code>$BASE</code>, <code>$OURS</code>, <code>$THEIRS</code>, and <code>$OUTPUT</code> substitutions. Passing only <code>-take</code> or <code>-tool</code> without a path selects every remaining conflict.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn resolve -take theirs story.txt
+vn resolve -tool 'cp $OURS $OUTPUT' story.txt
+vn resolve src/
+vn resolve -list</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Resolution replaces the conflict value with an ordinary file value in a new working-copy commit and removes the sidecars for that path. The conflict object remains in history, so the decision is still inspectable. Resolving one path does not require resolving every conflict at once, and the working copy remains usable between resolutions.</p>
+</div>
+<div class="paragraph">
+<p>Resolution propagates through descendants. If a conflict is resolved identically in a descendant, the algebra cancels it without another user decision. If a descendant introduced a different change on top of the conflict, that change remains a normal three-way decision.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_rebasing">Rebasing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Rebasing rewrites a source change and its descendants onto a new destination. It takes <code>-s</code> for the source and <code>-d</code> for the destination. Each rewritten tree is computed as <code>tree&#169; + tree(P') - tree(P)</code>, so the change introduced by <code>C</code> is applied to the new parent. Merge commits apply the same formula for each parent.</p>
+</div>
+<div class="paragraph">
+<p>Conflicts are handled with the same conflict values and sidecars. A conflicted commit can be rebased further, and conflicts can cancel algebraically when a later change removes the difference. Rebasing records one operation even when many commits are rewritten.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_resolution_memory">Resolution memory</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins records exact conflict resolutions under <code>.veins/resolutions/</code>. The key is the hash of the simplified conflict object, and the value is the resolved blob. Whenever a merge or rebase produces an identical conflict, the stored resolution is applied automatically and the operation description reports how many resolutions were reused with a suffix such as <code>(rerere 2)</code>.</p>
+</div>
+<div class="paragraph">
+<p>Only exact conflicts are reused. A conflict that differs in one term is a new conflict and requires a new decision. Resolution memory is local to the repository and is not pushed or fetched.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_choosing_a_resolution_strategy">Choosing a resolution strategy</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Taking ours is appropriate when the current working-copy side is authoritative. Taking theirs is appropriate when the incoming side should win. Taking base restores the common ancestor version. Editing the clean file is appropriate when both sides contain useful changes. An external tool is useful for structured formats that need a syntax-aware merge.</p>
+</div>
+<div class="paragraph">
+<p>For generated files, mark the path as binary in <code>.vnmergedata</code> if content merging is meaningless, or keep the generated files out of history with an ignore rule. No merge strategy can reliably combine two independent regenerations of the same large artifact.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="remotes.html">Remotes and collaboration</a>, covers sharing history over the native protocol.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

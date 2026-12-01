@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>How Veins works · veins</title>
+    <meta name="description" content="The commit, working-copy, bookmark, operation, conflict, and storage model." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html" class="active">How Veins works</a><div class="nav-sub"><a class="nav-sub-link" href="#_history_is_a_graph_of_snapshots">History is a graph of snapshots</a><a class="nav-sub-link" href="#_the_working_copy_is_a_commit">The working copy is a commit</a><a class="nav-sub-link" href="#_changes_hashes_and_divergence">Changes, hashes, and divergence</a><a class="nav-sub-link" href="#_bookmarks_and_tags">Bookmarks and tags</a><a class="nav-sub-link" href="#_operations_are_the_safety_net">Operations are the safety net</a><a class="nav-sub-link" href="#_conflicts_are_values">Conflicts are values</a><a class="nav-sub-link" href="#_storage_packs_and_the_git_bridge">Storage, packs, and the Git bridge</a></div><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html">Bookmarks and tags</a></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>How Veins works</h1>
+            <p class="lede">The commit, working-copy, bookmark, operation, conflict, and storage model.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Veins is built around a small number of concepts that explain most of its behaviour. Understanding them makes commands such as <code>vn undo</code>, <code>vn amend</code>, <code>vn rebase</code>, and <code>vn resolve</code> predictable instead of magical.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_history_is_a_graph_of_snapshots">History is a graph of snapshots</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A commit records a complete tree, its parents, an author and committer, a message, a change identifier, and optional rename information. Trees and file contents are content addressed. Objects are named by a BLAKE3 hash of their type and canonical body, so identical content is stored once and a commit’s identity follows from its content and metadata.</p>
+</div>
+<div class="paragraph">
+<p>Large files are split into content-defined chunks. File manifests describe the chunks in a tree-shaped structure, so unchanged regions of a revised file reuse the same chunk IDs. This is why Veins can store many revisions of a large file without rewriting the entire file for every change.</p>
+</div>
+<div class="paragraph">
+<p>A commit’s tree contains file entries, executable entries, symbolic links, subtrees, Git submodules, and conflict entries. A commit is considered conflicted when its tree contains a conflict entry anywhere below the root. Conflict status is derived from the tree rather than stored as a separate flag.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_working_copy_is_a_commit">The working copy is a commit</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The working copy is represented by a commit, conventionally written as <code>@</code>, recorded in the repository view. Before a state-changing command runs, Veins snapshots the files on disk into that commit. Read-only commands compute the working-copy tree in memory and do not write objects or operations.</p>
+</div>
+<div class="paragraph">
+<p>There is no index and no stash. An edit becomes part of the next recorded change automatically. <code>vn status</code> compares the working-copy tree with the parent tree, which is why it can show added, modified, deleted, renamed, and conflicted paths without a staging step.</p>
+</div>
+<div class="paragraph">
+<p>A new repository starts with an empty working-copy change. <code>vn desc</code> names it, <code>vn new</code> opens another empty change on top of it, and <code>vn go</code> describes the current content and opens the next change in one command. A working-copy commit with changes must be described before it can enter history with another change on top.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_changes_hashes_and_divergence">Changes, hashes, and divergence</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A commit hash identifies a complete object, including its parents and message. A change identifier identifies the work itself. The identifier is created when a change is first made and is copied when the commit is amended, rebased, or squashed. That is how Veins can tell that a rewritten commit is the same logical change even though its hash changed.</p>
+</div>
+<div class="paragraph">
+<p>A change identifier is short and readable, such as <code>k4m2</code>. If two visible commits share a change identifier, the change is divergent. <code>vn log</code> flags divergence, and the two commits are addressed by hash until one is rewritten or abandoned.</p>
+</div>
+<div class="paragraph">
+<p>Revisions accept the working-copy name <code>@</code>, bookmark and tag names, change-identifier prefixes, and commit-hash prefixes. A unique prefix is enough. Ambiguous or unknown revisions produce an error rather than selecting one arbitrarily.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bookmarks_and_tags">Bookmarks and tags</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bookmarks are movable pointers to commits and behave like branches. The current bookmark advances when a new change is recorded. Checking out a bookmark makes it current, while checking out a hash or tag leaves the working copy detached. A bookmark may be conflicted if concurrent operation merges produce more than one target, in which case it resolves like any other conflict.</p>
+</div>
+<div class="paragraph">
+<p>Tags are named pointers meant for releases. They are stored in the same view as bookmarks, but they are exported as Git tags and do not carry remote-tracking state. <code>vn tag latest</code> chooses the tag whose target has the newest committer timestamp, breaking ties by natural name order.</p>
+</div>
+<div class="paragraph">
+<p>Remote-tracking refs are separate from local bookmarks. Fetching updates remote refs without moving the current bookmark. Merging, pulling, or explicitly setting a bookmark is what moves local work.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_operations_are_the_safety_net">Operations are the safety net</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Every state-changing command creates an operation that records the resulting view. An operation has parents, a view, timestamps, host and user information, a description, and optional tags. The operation log is a directed acyclic graph stored under <code>.veins/op-heads/</code>.</p>
+</div>
+<div class="paragraph">
+<p>Because the operation log is separate from commit history, undo does not rewrite commits. <code>vn undo</code> records a new operation whose view restores the previous state. <code>vn op restore</code> restores the view of a specific operation, and <code>vn op revert</code> applies the inverse effect of an operation. Undo is itself undoable, and old objects remain available until garbage collection expires the operations that reference them.</p>
+</div>
+<div class="paragraph">
+<p>Concurrent processes can create two operation heads. The next command merges the views with the same three-way algebra used for file conflicts. No global lock is required for correctness, and a conflicted bookmark is a normal result that can be resolved later.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conflicts_are_values">Conflicts are values</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A three-way merge of sides <code>S1</code> and <code>S2</code> with common base <code>B</code> is represented as the sum <code>S1 + S2 - B</code>. The terms are kept in a conflict object rather than written into a file. Equal additions and removals cancel. If only one addition survives, the value resolves automatically. If several survive, the result is a conflict.</p>
+</div>
+<div class="paragraph">
+<p>Conflict objects can contain files, subtrees, executable bits, symlinks, or absent values. A file-versus-directory change, a delete-versus-modify change, and two different edits to the same line all use the same model. Commits remain usable while conflicts are present, and a descendant can be rebased on top of a conflicted commit without losing the unresolved value.</p>
+</div>
+<div class="paragraph">
+<p>The working copy materializes a conflicted file as the clean merged file plus <code>.base</code>, <code>.ours</code>, and <code>.theirs</code> sidecars. The clean file uses the ours side in contested regions and applies non-conflicting hunks from both sides. No conflict markers are inserted. Resolution replaces the conflict value with an ordinary file value in a new commit, and stored resolutions can be reused when the exact same conflict appears again.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_storage_packs_and_the_git_bridge">Storage, packs, and the Git bridge</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The object store has no loose-file format. New objects are written into immutable pack files with matching indexes. Packs contain compressed records, and large chunks may be stored as zstd deltas against an earlier chunk. Every read verifies the object hash. Repacking rewrites packs without changing object identity, and garbage collection retains objects reachable from live operations.</p>
+</div>
+<div class="paragraph">
+<p>The Git bridge is a bare Git repository under <code>.veins/git</code>. Import converts Git commits, trees, and blobs into Veins objects and records the ID mapping. Export writes Veins commits and refs back into the mirror. Git transport operations use the mirror as a staging area, which keeps Veins independent of Git’s transport protocols.</p>
+</div>
+<div class="paragraph">
+<p>Continue with <a href="changes.html">Managing changes</a> for the command workflow.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>

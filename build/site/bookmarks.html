@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Bookmarks and tags · veins</title>
+    <meta name="description" content="Use movable bookmarks, fixed tags, checkout, and remote-tracking refs." />
+    <link rel="icon" type="image/png" href="veins.png" />
+    <link rel="stylesheet" href="veins.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <img src="veins.png" alt="veins" width="56" height="56" />
+          <span>veins</span>
+        </a>
+        <div class="site-search">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="search the docs"
+            aria-label="Search documentation"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <nav class="site-nav" aria-label="Documentation">
+          <div class="nav-section"><div class="nav-title">Start</div><div class="nav-links"><a href="index.html">Veins</a><a href="install.html">Install</a><a href="quickstart.html">Quick start</a></div></div><div class="nav-section"><div class="nav-title">Fundamentals</div><div class="nav-links"><a href="concepts.html">How Veins works</a><a href="changes.html">Managing changes</a><a href="history.html">History and revisions</a><a href="bookmarks.html" class="active">Bookmarks and tags</a><div class="nav-sub"><a class="nav-sub-link" href="#_current_and_detached_working_copies">Current and detached working copies</a><a class="nav-sub-link" href="#_remote_tracking_refs">Remote-tracking refs</a><a class="nav-sub-link" href="#_tags">Tags</a><a class="nav-sub-link" href="#_choosing_a_pointer">Choosing a pointer</a></div></div></div><div class="nav-section"><div class="nav-title">Everyday work</div><div class="nav-links"><a href="files.html">Files and ignores</a><a href="conflicts.html">Merging and conflicts</a><a href="remotes.html">Remotes and collaboration</a><a href="git.html">Git interoperability</a></div></div><div class="nav-section"><div class="nav-title">Reference</div><div class="nav-links"><a href="commands.html">Command reference</a><a href="configuration.html">Configuration</a><a href="internals.html">Repository internals</a><a href="performance.html">Performance</a><a href="recovery.html">Repair and recovery</a></div></div>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <main class="page">
+          <header class="page-header">
+            <h1>Bookmarks and tags</h1>
+            <p class="lede">Use movable bookmarks, fixed tags, checkout, and remote-tracking refs.</p>
+          </header>
+          <div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bookmarks are movable names for commits and behave like branches. The current bookmark advances when you record a new change. Create or move one with <code>vn bmk set</code>, rename it with <code>vn bmk rename</code>, list it with <code>vn bmk ls</code>, and remove it with <code>vn bmk rm</code>. The listing marks the current bookmark with a star.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn bmk set main
+vn bmk set feature -rev @
+vn bmk rename feature experiment
+vn bmk ls
+vn bmk rm experiment</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>vn bmk mv</code> is an alias for <code>vn bmk set</code>, so it moves a bookmark to a revision. Passing <code>-push</code> to <code>bmk rm</code> also deletes the bookmark from the active native remote. The remote delete is compare-and-delete; if the remote bookmark has moved, the deletion is rejected.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_current_and_detached_working_copies">Current and detached working copies</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Checking out a bookmark with <code>vn co</code> makes it current. Checking out a hash or tag leaves the working copy detached. A detached working copy can still be described, amended, or used as the base of a new bookmark. The current bookmark name is stored in local configuration and controls which bookmark advances when a new change is recorded.</p>
+</div>
+<div class="paragraph">
+<p><code>vn co main</code> is the usual way to return to a bookmark. <code>vn co &lt;hash&gt;</code> is useful for inspecting old work, but remember that new changes made in a detached working copy do not advance any bookmark until you set one explicitly.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_remote_tracking_refs">Remote-tracking refs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Fetching updates remote-tracking refs, not local bookmarks. A remote bookmark is available under names such as <code>origin/main</code>, and a local bookmark can be moved to it with <code>vn bmk set main origin/main</code> or through a merge and pull. This separation makes a fetch safe: it never changes the work you are editing.</p>
+</div>
+<div class="paragraph">
+<p>The active remote is selected from <code>remote.current</code>, then <code>remote.default</code>, then <code>o</code>, then the first configured remote. <code>vn push</code> uses the current bookmark when no bookmark is named. <code>vn push</code> also sends tags reachable from the pushed bookmark.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tags">Tags</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Tags are fixed names for releases and other important commits. Manage them with <code>vn tag set</code>, <code>vn tag ls</code>, and <code>vn tag rm</code>. The <code>vn tag latest</code> command prints the newest tag by the committer timestamp of its target commit, with natural name order used to break ties.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlight"><code class="language-sh" data-lang="sh">vn tag set v1.0
+vn tag set v1.1 -rev main
+vn tag ls
+vn tag latest
+vn tag rm v1.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Tags are exported as Git tags by the Git bridge and imported from Git tags. Unlike bookmarks, they do not carry remote-tracking state. <code>vn tag rm -push</code> also deletes the tag from the active native remote.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_choosing_a_pointer">Choosing a pointer</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use a bookmark for work that moves, such as a mainline, a feature branch, or a release branch. Use a tag for a point that should stay fixed, such as a released version. Use a commit hash or change identifier for temporary inspection. The working-copy name <code>@</code> is always available and always refers to the current commit.</p>
+</div>
+<div class="paragraph">
+<p>The next page, <a href="files.html">Files and ignores</a>, covers tracked paths, excludes, and attributes.</p>
+</div>
+</div>
+</div>
+
+        </main>
+
+        <footer class="site-footer">
+          <span>veins documentation</span>
+          <span>·</span>
+          <a href="https://veins.pages.dev">veins.pages.dev</a>
+          <span>·</span>
+          <a href="https://veinsforge.top/navid/veins">source</a>
+          <span>·</span>
+          <span>(C) Navid M. - GPL-3.0-only</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="search-index.js"></script>
+    <script src="search.js"></script>
+  </body>
+</html>
