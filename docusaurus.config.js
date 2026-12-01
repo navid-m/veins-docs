@@ -71,12 +71,6 @@ const config = {
       },
       items: [
         {
-          type: "docSidebar",
-          sidebarId: "docs",
-          position: "left",
-          label: "Documentation",
-        },
-        {
           href: "https://veinsforge.top/navid/veins",
           label: "Source",
           position: "right",
@@ -84,7 +78,7 @@ const config = {
       ],
     },
     footer: {
-      style: "light",
+      style: "dark",
       links: [
         {
           title: "Documentation",
