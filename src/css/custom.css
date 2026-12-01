@@ -1,0 +1,242 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --ifm-font-family-base:
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ifm-font-family-monospace:
+    ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --ifm-font-size-base: 16px;
+  --ifm-line-height-base: 1.6;
+  --ifm-color-primary: #0000cc;
+  --ifm-color-primary-dark: #0000b8;
+  --ifm-color-primary-darker: #0000ad;
+  --ifm-color-primary-darkest: #00008f;
+  --ifm-color-primary-light: #1a1aff;
+  --ifm-color-primary-lighter: #3333ff;
+  --ifm-color-primary-lightest: #6666ff;
+  --ifm-background-color: #ffffff;
+  --ifm-navbar-background-color: #ffffff;
+  --ifm-footer-background-color: #ffffff;
+  --ifm-code-background: #f2f2f2;
+  --ifm-code-font-size: 85%;
+  --ifm-global-radius: 0;
+  --ifm-toc-border-color: #111111;
+  --ifm-color-emphasis-300: #111111;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-padding-vertical: 0.75rem;
+  --ifm-menu-color-background-active: #f2f2f2;
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #9bb8ff;
+  --ifm-color-primary-dark: #7a9fff;
+  --ifm-color-primary-darker: #6a94ff;
+  --ifm-color-primary-darkest: #3970ff;
+  --ifm-color-primary-light: #bcd1ff;
+  --ifm-color-primary-lighter: #ccdcff;
+  --ifm-color-primary-lightest: #ffffff;
+  --ifm-background-color: #111111;
+  --ifm-navbar-background-color: #111111;
+  --ifm-footer-background-color: #111111;
+  --ifm-code-background: #1e1e1e;
+  --ifm-color-content: #eeeeee;
+  --ifm-color-content-secondary: #aaaaaa;
+  --ifm-toc-border-color: #eeeeee;
+  --ifm-color-emphasis-300: #eeeeee;
+  --ifm-menu-color-background-active: #1e1e1e;
+}
+
+html {
+  font-family: var(--ifm-font-family-base);
+}
+
+body {
+  font-family: var(--ifm-font-family-base);
+}
+
+.navbar {
+  border-bottom: 2px solid var(--ifm-toc-border-color);
+  box-shadow: none;
+}
+
+.navbar__brand {
+  font-weight: 700;
+}
+
+.navbar__title {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.navbar__logo {
+  height: 36px;
+  width: 36px;
+}
+
+.navbar__link {
+  font-size: 0.9rem;
+}
+
+.navbar__search-input {
+  font-family: var(--ifm-font-family-base);
+  background: var(--ifm-code-background);
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 0;
+  color: var(--ifm-font-color-base);
+}
+
+.theme-doc-sidebar-container {
+  border-right: 2px solid var(--ifm-toc-border-color) !important;
+}
+
+.menu {
+  font-size: 0.9rem;
+  padding: 1rem 1rem 1rem 0.75rem !important;
+}
+
+.menu__list-item-collapsible > .menu__link {
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-top: 0.7rem;
+  padding-bottom: 0.25rem;
+}
+
+.menu__list .menu__list {
+  margin-left: 0.35rem;
+  border-left: 1px solid var(--ifm-code-background);
+  padding-left: 0.45rem;
+}
+
+.menu__link {
+  border-radius: 0;
+  line-height: 1.35;
+  padding: 0.28rem 0.5rem;
+}
+
+.menu__link--active {
+  font-weight: 600;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  border-left: 2px solid var(--ifm-toc-border-color);
+  margin-left: -2px;
+}
+
+.theme-doc-markdown {
+  font-size: 1rem;
+}
+
+.theme-doc-markdown h1 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.theme-doc-markdown h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ifm-toc-border-color);
+  padding-bottom: 0.25rem;
+}
+
+.theme-doc-markdown h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.theme-doc-markdown code {
+  font-family: var(--ifm-font-family-monospace);
+  border: 0;
+}
+
+.theme-doc-markdown pre {
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 0;
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.theme-doc-markdown pre code {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+.theme-doc-markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.theme-doc-markdown th,
+.theme-doc-markdown td {
+  border: 1px solid var(--ifm-toc-border-color);
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.theme-doc-markdown th {
+  background: var(--ifm-code-background);
+  font-weight: 600;
+}
+
+.pagination-nav__link {
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 0;
+}
+
+.table-of-contents {
+  font-size: 0.82rem;
+}
+
+.table-of-contents__link--active {
+  font-weight: 600;
+}
+
+.footer {
+  border-top: 2px solid var(--ifm-toc-border-color);
+  padding-top: 1.5rem;
+}
+
+.footer__copyright {
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 996px) {
+  .theme-doc-sidebar-container {
+    border-right: 0 !important;
+  }
+}
