@@ -20,7 +20,7 @@ Veins also speaks Git. Existing Git history can be imported, Veins history can b
 | [Quick start](./quickstart.md)   | Creating a repository, recording changes, inspecting history, branching, merging, and recovering work. |
 | [How Veins works](./concepts.md) | The commit, working-copy, operation, conflict, and content-addressing model.                           |
 
-## Everyday work
+## Common Functionality
 
 | Guide                                     | What it covers                                                                                                 |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

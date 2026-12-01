@@ -15,7 +15,7 @@ const sidebars = {
     },
     {
       type: "category",
-      label: "Everyday work",
+      label: "Common Functionality",
       collapsed: false,
       items: ["files", "conflicts", "remotes", "git"],
     },
@@ -23,7 +23,13 @@ const sidebars = {
       type: "category",
       label: "Reference",
       collapsed: false,
-      items: ["commands", "configuration", "internals", "performance", "recovery"],
+      items: [
+        "commands",
+        "configuration",
+        "internals",
+        "performance",
+        "recovery",
+      ],
     },
   ],
 };
